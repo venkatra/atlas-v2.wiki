@@ -36,7 +36,7 @@ The following is a very crude simple scenario of a data ingestion process.
 
 A source system (news site scraper) uploads a csv data file to your landing zone. You have a python process that read the file , formats it to a json format and publishes the record to Kafka topic. A streaming process consumes the message from the topic , enriches with some data and stores into a data (Hbase).
 
-![Image of Flow](https://github.com/venkatra/atlas-v2/blob/master/image_1.jpg)
+![Image of Flow](https://github.com/venkatra/atlas-v2/blob/master/images/image12.png)
 
 In the example, it’s assumed that atlas hook for storm, Hbase is not configured. I am not going to show actual code of these artifacts (python script, storm code etc..); I am demonstrating what you would need to do define these into Atlas.
 
@@ -120,11 +120,12 @@ curl -negotiate -u venkat -X POST -H 'Content-Type: application/json' -H 'Accept
 ```
 On successful response; you could query the type definition response and you can see the definition in the response as shown below:
 
-![Response Image](https://github.com/venkatra/atlas-v2/blob/master/img002.png)
-![Response Image](https://github.com/venkatra/atlas-v2/blob/master/img003.png)
+![Response Image](https://github.com/venkatra/atlas-v2/blob/master/images/image16.png)
+![Response Image](https://github.com/venkatra/atlas-v2/blob/master/images/image10.png)
 
 You could now find the tags in the ATLAS gui; below is a screenshot:
-![screenshot](https://github.com/venkatra/atlas-v2/blob/master/img004.png)
+
+![screenshot](https://github.com/venkatra/atlas-v2/blob/master/images/image2.png)
 
 ### Type definition : file
 In our solution, we want to represent a data file, which is the file the source system uploads. The data file is uploaded to a specific server under a specific directory. The data follows a specific schema. Out-of-the-box, Atlas does not have a type definition representing a file. Hence we are defining the type entity for data file.
@@ -139,8 +140,8 @@ curl -negotiate -u venkat -X POST -H 'Content-Type: application/json' -H 'Accept
 ```
 On successful response; you could query the type definitions and you can see the definition in the response. Also you could find the type definition in Atlas GUI too:
 
-![Response Image](https://github.com/venkatra/atlas-v2/blob/master/img005.png)
-![Response Image](https://github.com/venkatra/atlas-v2/blob/master/img006.png)
+![Response Image](https://github.com/venkatra/atlas-v2/blob/master/images/image7.png)
+![Response Image](https://github.com/venkatra/atlas-v2/blob/master/images/image3.png)
 
 ### Type definition : kafka topic with schema
 In our solution, we want are using kafka. Out-of-box definition for kafka does exist, however it does not have facility to define the schema for the topic key and topic value. Yes you could argue that for this schema registry is the appropriate solution, but I would want to facilitate this in Atlas itself, imagine that you don’t have a schema registry.
@@ -178,394 +179,100 @@ curl -negotiate -u venkat -X POST -H 'Content-Type: application/json' -H 'Accept
 ```
 On successful response; you can see the entities via the Atlas GUI, as in the below screenshot.
 
-
-----------------
-
-
-
+![](https://github.com/venkatra/atlas-v2/blob/master/images/image9.png)
 
 You can find the finer details, as seen in the screenshot:
 
+![](https://github.com/venkatra/atlas-v2/blob/master/images/image14.png)
 
 The classifications displays under the “Tag” tab:
 
+![](https://github.com/venkatra/atlas-v2/blob/master/images/image4.png)
 
 The Audit tab displays; when the entity was created, updated last:
 
+![](https://github.com/venkatra/atlas-v2/blob/master/images/image6.png)
 
-DataSet Entities
+### DataSet Entities
 In this section, I am defining multiple entities which holds data. In our solution; these are data-file, kafka-topics and the hbase table.
-Referring to previously defined entities
-The data file has “server” attribute which would need to be refer to previously configured “landing_zone_server_1”. By default the REST api prefers to have such reference via the “guid”. The guid is something that Atlas assigns. This is ok; when defining these entities via Atlas GUI; but not friendly via the script. To handle this, we first define the “referredEntities” map in the request.  On this map we give an invalid guid, but set the attributes which would match the exact entity.
 
+#### _Referring to previously defined entities_
+The data file has “server” attribute which would need to be refer to previously configured “landing_zone_server_1”. By default the REST api prefers to have such reference via the “guid”. The guid is something that Atlas assigns, while creating the entities. This is ok; when defining these entities via Atlas GUI; but not friendly via the script. To handle this, we first define the “referredEntities” map in the request.  On this map we give an invalid guid, but set the attributes which would match the exact entity.
+
+```
 "referredEntities": {
 "-100": {
       "guid": "-100",
       "typeName": "server",
       "attributes": {
         "qualifiedName": "landing_zone_server_1@dev",
-        "uri": "landing_zone_server_1@dev",
-        "name": "landing_zone_server_1",
-        "dns_name": "pluto",
-        "ip_address": "10.71.68.93"
+        ...
       }
-
+```
 On the data-file entity itself we set the server to the key, as below:
+```
+{
+ "typeName": "DataFile",
+ ...
+ "server" : {"guid": -100,"typeName": "server"},
+ ...
+}
+```
 
- {
-      "typeName": "DataFile",
-      ...
-        "server" : {"guid": -100,"typeName": "server"},
-       ...
-    }
-
-Referring to entities defined in the same json
+#### _Referring to entities defined in the same json_
 In cases where the entity is defined as part of the same request, we cannot use the “referredEntities” dictionaries. In this case, we have to set a random guid (which has to be negative) and use this as needed. An example for this is definition for hbase_table. The hbase table is being referred in hbase_column_family.
 
-
- {
-      "typeName": "hbase_table",
-      "createdBy": "ingestors",
-      "guid":-110 ,
-      "attributes": {
-        "qualifiedName": "news:news_from_reuters",
-        "uri": "news:news_from_reuters",
-        "name": "news_from_reuters",
-        "description": "Table which contains news scrapped from reuters",
-        "owner": "ingestors"
-      }
-    },
-      {
-      "typeName": "hbase_column_family",
-      "createdBy": "ingestors",
-      "guid":-111,
-      "attributes": {
-        "qualifiedName": "news:news_from_reuters.z",
-        "uri": "news:news_from_reuters.z",
-        "name": "z",
-        "table":{ "qualifiedName":"news:news_from_reuters" ,"guid":-110 ,"typeName": "hbase_table"}
-      }
-    }
-
-You would also find similar example with kafka_topic_and_schema & kafka_value_message_schema entities.
-
-The request json is stored in the file “news-ingestion-dataset.json”. The content is as below:
-
+```
 {
-  "entities": [
-    {
-      "typeName": "DataFile",
-      "createdBy": "ingestors_news",
-      "attributes": {
-        "qualifiedName": "news_from_reuters",
-        "uri": "news_from_reuters",
-        "name": "news_from_reuters",
-
-        "file_name_pattern": "news_from_reuters_DDMMYYY",
-        "directory": "/landingzone/reuters/news",
-        "frequency":"daily",
-        "user":"reuters_webscrapper",
-        "group":"newssource",
-        "format":"csv",
-        "server" : {"guid": -100,"typeName": "server"},
-        "schema":[
-          { "col" : "id" ,"data_type" : "string" ,"required" : true },
-          { "col" : "scrap_time" ,"data_type" : "timestamp" ,"required" : true },
-          { "col" : "url" ,"data_type" : "string" ,"required" : true },
-          { "col" : "headline" ,"data_type" : "string" ,"required" : true },
-          { "col" : "content" ,"data_type" : "string" ,"required" : false }
-        ]
-      },
-      "classifications": [
-        { "typeName": "news" }
-      ]
-    },
-
-    { "typeName": "kafka_value_message_schema","guid":-500,
-      "createdBy": "ingestors_news",
-      "attributes": {
-        "qualifiedName": "news_topic.id",
-        "uri": "news_topic.id",
-        "name": "id",
-        "col": "id",
-        "data_type": "string",
-        "required": true
-      }
-    },
-    { "typeName": "kafka_value_message_schema","guid":-501,
-      "createdBy": "ingestors_news",
-      "attributes": {
-        "qualifiedName": "news_topic.scrap_time",
-        "uri": "news_topic.scrap_time",
-        "name": "scrap_time",
-        "col": "scrap_time",
-        "data_type": "timestamp",
-        "required": true
-      }
-    },
-    { "typeName": "kafka_value_message_schema","guid":-502,
-      "createdBy": "ingestors_news",
-      "attributes": {
-        "qualifiedName": "news_topic.url",
-        "uri": "news_topic.url",
-        "name": "url",
-        "col": "url",
-        "data_type": "string",
-        "required": true
-      }
-    },
-    { "typeName": "kafka_value_message_schema","guid":-503,
-      "createdBy": "ingestors_news",
-      "attributes": {
-        "qualifiedName": "news_topic.headline",
-        "uri": "news_topic.headline",
-        "name": "headline",
-        "col": "headline",
-        "data_type": "string",
-        "required": true
-      }
-    },
-    { "typeName": "kafka_value_message_schema","guid":-504,
-      "createdBy": "ingestors_news",
-      "attributes": {
-        "qualifiedName": "news_topic.content",
-        "uri": "news_topic.content",
-        "name": "content",
-        "col": "content",
-        "data_type": "string",
-        "required": false
-      }
-    },
-    {
-      "typeName": "kafka_topic_and_schema",
-      "createdBy": "ingestors_news",
-      "attributes": {
-        "qualifiedName": "news_topic",
-        "uri": "news_topic",
-        "name": "news_topic",
-        "topic":"news_topic",
-        "description": "Topics on to news from different websites are injected",
-        "owner": "ingestors_news",
-        "key_schema":[
-          { "typeName": "kafka_value_message_schema","guid":-500 }
-        ],
-        "value_schema":[
-          { "typeName": "kafka_value_message_schema","guid":-500 },
-          { "typeName": "kafka_value_message_schema","guid":-501 },
-          { "typeName": "kafka_value_message_schema","guid":-502 },
-          { "typeName": "kafka_value_message_schema","guid":-503 },
-          { "typeName": "kafka_value_message_schema","guid":-504 }
-        ]
-      },
-      "classifications": [
-        { "typeName": "news" }
-      ]
-    },
-
-    {
-      "typeName": "hbase_table",
-      "createdBy": "ingestors",
-      "guid":-110 ,
-      "attributes": {
-        "qualifiedName": "news:news_from_reuters",
-        "uri": "news:news_from_reuters",
-        "name": "news_from_reuters",
-        "description": "Table which contains news scrapped from reuters",
-        "owner": "ingestors"
-      }
-    },
-      {
-      "typeName": "hbase_column_family",
-      "createdBy": "ingestors",
-      "guid":-111,
-      "attributes": {
-        "qualifiedName": "news:news_from_reuters.z",
-        "uri": "news:news_from_reuters.z",
-        "name": "z",
-        "table":{ "qualifiedName":"news:news_from_reuters" ,"guid":-110 ,"typeName": "hbase_table"}
-      }
-    }
-        ,{
-      "typeName": "hbase_column",
-      "createdBy": "ingestors",
-      "attributes": {
-        "qualifiedName": "news:news_from_reuters.z.message",
-        "uri": "news:news_from_reuters.z.message",
-        "name": "message",
-        "type": "string",
-        "column_family":{ "qualifiedName":"news:news_from_reuters.z" ,"guid":-111 ,"typeName": "hbase_column_family"}
-      }
-    }
-  ],
-  "referredEntities": {
-    "-100": {
-      "guid": "-100",
-      "typeName": "server",
-      "attributes": {
-        "qualifiedName": "landing_zone_server_1@dev",
-        "uri": "landing_zone_server_1@dev",
-        "name": "landing_zone_server_1",
-        "dns_name": "pluto",
-        "ip_address": "10.71.68.93"
-      }
-    }
-  }
+ "typeName": "hbase_table",
+ "createdBy": "ingestors",
+ "guid":-110 ,
+ ...
+},
+{
+ "typeName": "hbase_column_family",
+ "createdBy": "ingestors",
+ "guid":-111,
+ ...
+ "table":{ "qualifiedName":"news:news_from_reuters" ,"guid":-110 ,"typeName": "hbase_table"}
 }
-
-We invoke the REST endpoint as below:
-
+```
+You would also find similar example with kafka_topic_and_schema & kafka_value_message_schema entities.The request json is stored in the file [news-ingestion-dataset.json](https://github.com/venkatra/atlas-v2/blob/master/news-ingestion-dataset.json).We invoke the REST endpoint as below:
+```
 curl -negotiate -u venkat -X POST -H 'Content-Type: application/json' -H 'Accept: application/json' "$ATLAS_BASE_URL/entity/bulk" -d "@./news-ingestion-dataset.json”
-
+```
 On successful response; you can see the entities via the Atlas GUI, as in the below screenshot.  The data file entity:
 
-
+![screenshot](https://github.com/venkatra/atlas-v2/blob/master/images/image13.png)
 
 The details of the data file entity
 
-
-
-
+![screenshot](https://github.com/venkatra/atlas-v2/blob/master/images/image1.png)
+![screenshot](https://github.com/venkatra/atlas-v2/blob/master/images/image11.png)
 
 Note the lineage is empty, as there is currently no lineage defined yet.  The kafka topic entity is below:
 
+![screenshot](https://github.com/venkatra/atlas-v2/blob/master/images/image8.png)
 
+Note that each field (ex: id, url etc..) is an entity, this is not the same as found the data-file entity.I let you to explore the hbase table definitions in the Atlas GUI.
 
-
-Note that each field is an entity, this is not the same as found the data-file entity.
-
-I let you to explore the hbase table definitions in the Atlas GUI.
-Process Entities
+### Process Entities
 In this section, I am defining multiple process entities which provides the interconnection/lineage between the defined datasets. In our solution; these are python-script and storm-topology.
 
-As explained in the previous section, the dataset entities are referred in the request via the “referredEntities” map.
-
-The request json is stored in the file “news-ingestion-process.json”. The content is as below:
-
-{
-  "entities": [
-    {
-      "typeName": "python_script",
-      "createdBy": "ingestors_news",
-      "attributes": {
-        "qualifiedName": "news_from_reuters:to:news_topic",
-        "uri": "news_from_reuters:to:news_topic",
-        "name": "news_from_reuters:to:news_topic",
-        "description": "ingests reuters news into kafka topic",
-        "run_user":"ingestor_user_news",
-        "server":{
-          "guid": -100,"typeName": "server"
-        },
-        "inputs": [
-          {
-            "guid": "6a9156d1-71ae-4d52-9569-20d28fb8eb7a",
-            "typeName": "DataFile"
-          }
-        ],
-        "outputs": [
-          {
-            "guid": "-400","typeName": "kafka_topic_and_schema"
-          }
-        ]
-      }
-    },
-
-    {
-      "typeName": "storm_topology",
-      "createdBy": "ingestors",
-      "attributes": {
-        "qualifiedName": "news_topic:to:news_from_reuters.z",
-        "uri": "news_topic:to:news_from_reuters.z",
-        "name": "news_topic:to:news_from_reuters.z",
-        "id": "news_topic:to:news_from_reuters.z",
-        "owner": "ingestors",
-        "nodes": [
-          {
-            "guid": -200,
-            "typeName": "storm_node"
-          }
-        ],
-        "inputs": [
-          {
-            "guid": "-400","typeName": "kafka_topic_and_schema"
-          }
-        ],
-        "outputs": [
-          {
-            "guid": "-500",
-            "typeName": "hbase_column_family"
-          }
-        ]
-      }
-    }
-
-  ],
-  "referredEntities": {
-    "-100": {
-      "guid": "-100",
-      "typeName": "server",
-      "attributes": {
-        "qualifiedName": "landing_zone_server_1@dev",
-        "uri": "landing_zone_server_1@dev",
-        "name": "landing_zone_server_1",
-        "dns_name": "pluto",
-        "ip_address": "10.71.68.93"
-      }
-    },
-    "-200": {
-      "guid": "-200",
-      "typeName": "storm_node",
-      "attributes": {
-        "qualifiedName": "storm-supervisor-1@dev",
-        "uri": "storm-supervisor-1@dev",
-        "name": "storm-supervisor-1",
-        "driverClass": "com.hashmapinc.labs.datagov.DemoTopologyDriver"
-      }
-    },
-    "-400": {
-      "guid": "-400",
-      "typeName": "kafka_topic_and_schema",
-      "attributes": {
-        "qualifiedName": "news_topic",
-        "uri": "news_topic",
-        "name": "news_topic",
-        "topic":"news_topic"
-      }
-    },
-    "-500": {
-      "guid": "-500",
-      "typeName": "hbase_column_family",
-      "attributes": {
-        "qualifiedName": "news:news_from_reuters.z",
-        "uri": "news:news_from_reuters.z",
-        "name": "z",
-        "table":{ "guid":-600 ,"typeName": "hbase_table"}
-      }
-    },
-    "-600": {
-      "guid": "-600",
-      "typeName": "hbase_table",
-      "attributes": {
-        "qualifiedName": "news:news_from_reuters",
-        "uri": "news:news_from_reuters",
-        "name": "news_from_reuters"
-      }
-    }
-
-  }
-}
-
-We invoke the REST endpoint as below:
-
+The request json is stored in the file [news-ingestion-process.json](https://github.com/venkatra/atlas-v2/blob/master/). As explained in the previous section, the dataset entities are referred in the request via the “referredEntities” map. We invoke the REST endpoint as below:
+```
 curl -negotiate -u venkat -X POST -H 'Content-Type: application/json' -H 'Accept: application/json' "$ATLAS_BASE_URL/entity/bulk" -d "@./news-ingestion-process.json”
-
+```
 On successful response; you can now see the lineage in the Atlas GUI, by looking at the data file:
 
-
+![screenshot](https://github.com/venkatra/atlas-v2/blob/master/images/image5.png)
 
 Out of my own further explorations , just to mess it up; i defined and updated entities and processes and defined a complex process evolution like below:
 
+![screenshot](https://github.com/venkatra/atlas-v2/blob/master/images/image15.png)
 
-Retrospective
+### Retrospective
+
 What was demonstrated is just a tiny bit of interaction with Atlas via its REST endpoint. Similar interactions can be done via its specific Kafka topic too.
 
 Atlas does not really validate if there is a server, directory, Hbase table etc.. it just takes the data definition and stores it in the repository.
