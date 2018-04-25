@@ -1,7 +1,5 @@
 # Apache Atlas using the v2 Rest API
 
-# Apache Atlas v2 Rest API
-
 Data governance is an important paradigm especially for the department which handles data. A data governance helps answer questions like:
 * Which sources are feeding data ?
 * What is the data schema of these sources ?
@@ -74,7 +72,7 @@ An entity is an instance of a Type, analogy is object from the oops world.
   * Url => String
   * Headline => String
 
-Refer to the above concepts ![TypeSystem doc](https://atlas.apache.org/0.8.0-incubating/TypeSystem.html)
+Refer to the above concepts [TypeSystem doc](https://atlas.apache.org/0.8.0-incubating/TypeSystem.html)
 
 ## Interacting with Atlas
 For the solutions that we are defining in atlas; we are going to be defining the following:
@@ -132,9 +130,7 @@ In our solution, we want to represent a data file, which is the file the source 
 
 Just to demonstrate; i have type defined the schema as a structure “schema_col” element. Also I defined classification tags using which we can tag the data file, these are defined under the “classificationDefs” elements.
 
-The entity definition “DataFile” is the type definition for the file type. Since the file holds the data; it inherits the functionality of “DataSet”.The request json is stored in the file [typedef-file.json](https://github.com/venkatra/atlas-v2/blob/master/typedef-file.json).
-
-We invoke the REST endpoint as below:
+The entity definition “DataFile” is the type definition for the file type. Since the file holds the data; it inherits the functionality of “DataSet”.The request json is stored in the file [typedef-file.json](https://github.com/venkatra/atlas-v2/blob/master/typedef-file.json). We invoke the REST endpoint as below:
 ```
 curl -negotiate -u venkat -X POST -H 'Content-Type: application/json' -H 'Accept: application/json' "$ATLAS_BASE_URL/types/typedefs" -d "@./typedef-file.json”
 ```
@@ -148,7 +144,7 @@ In our solution, we want are using kafka. Out-of-box definition for kafka does e
 
 Also to demonstrate that you can extend an entity that is defined in Atlas; we are using this example. The type “kafka_topic_and_schema” extends from “kafka_topic” type.
 
-For defining the message schema ; i have declared a type definition "kafka_value_message_schema". This is done unlike the struct definition found in “data-file” type. Reason is that you can now mark/tag individual field during entity definition.The type definition is stored in the file [typedef-kafka_with_schema.json](https://github.com/venkatra/atlas-v2/blob/master/typedef-kafka_with_schema.json).We invoke the REST endpoint as below:
+For defining the message schema ; i have declared a type definition "kafka_value_message_schema". This is done unlike the struct definition found in “data-file” type. Reason is that you can now mark/tag individual field during entity definition.The type definition is stored in the file [typedef-kafka_with_schema.json](https://github.com/venkatra/atlas-v2/blob/master/typedef-kafka_with_schema.json). We invoke the REST endpoint as below:
 
 ```
 curl -negotiate -u venkat -X POST -H 'Content-Type: application/json' -H 'Accept: application/json' "$ATLAS_BASE_URL/types/typedefs" -d "@./typedef-kafka_with_schema.json”
@@ -159,20 +155,18 @@ In our solution, we want to represent a python script, which will ingest the dat
 
 The entity definition “python_script” is the type definition for the python script. Since this is a process; it inherits the functionality of “Process”.
 
-The request json is stored in the file [typedef-python_process.json](https://github.com/venkatra/atlas-v2/blob/master/typedef-python_process.json).We invoke the REST endpoint as below:
+The request json is stored in the file [typedef-python_process.json](https://github.com/venkatra/atlas-v2/blob/master/typedef-python_process.json). We invoke the REST endpoint as below:
 
 ```
 curl -negotiate -u venkat -X POST -H 'Content-Type: application/json' -H 'Accept: application/json' "$ATLAS_BASE_URL/types/typedefs" -d "@./typedef-python_process.json”
 ```
 
-On successful response; you could query the type definitions and you can see the definition in the response.
-
-With that we now move onto defining entities, which as i had mentioned earlier; are instances of types that we defined.
+On successful response; you could query the type definitions and you can see the definition in the response. With that we now move onto defining entities, which as i had mentioned earlier; are instances of types that we defined.
 
 ### Entity : server
 I am now defining servers for landing-zone and storm node. I am also classifying the landing zone server using the “classifications” element.
 
-The request json is stored in the file [infrastructure-entities.json](https://github.com/venkatra/atlas-v2/blob/master/infrastructure-entities.json).We invoke the REST endpoint as below:
+The request json is stored in the file [infrastructure-entities.json](https://github.com/venkatra/atlas-v2/blob/master/infrastructure-entities.json). We invoke the REST endpoint as below:
 
 ```
 curl -negotiate -u venkat -X POST -H 'Content-Type: application/json' -H 'Accept: application/json' "$ATLAS_BASE_URL/entity/bulk" -d "@./infrastructure-entities.json”
@@ -237,11 +231,11 @@ In cases where the entity is defined as part of the same request, we cannot use 
  "table":{ "qualifiedName":"news:news_from_reuters" ,"guid":-110 ,"typeName": "hbase_table"}
 }
 ```
-You would also find similar example with kafka_topic_and_schema & kafka_value_message_schema entities.The request json is stored in the file [news-ingestion-dataset.json](https://github.com/venkatra/atlas-v2/blob/master/news-ingestion-dataset.json).We invoke the REST endpoint as below:
+You would also find similar example with kafka_topic_and_schema & kafka_value_message_schema entities.The request json is stored in the file [news-ingestion-dataset.json](https://github.com/venkatra/atlas-v2/blob/master/news-ingestion-dataset.json). We invoke the REST endpoint as below:
 ```
 curl -negotiate -u venkat -X POST -H 'Content-Type: application/json' -H 'Accept: application/json' "$ATLAS_BASE_URL/entity/bulk" -d "@./news-ingestion-dataset.json”
 ```
-On successful response; you can see the entities via the Atlas GUI, as in the below screenshot.  The data file entity:
+On successful response; you can see the entities via the Atlas GUI, as in the below screenshot. The data file entity:
 
 ![screenshot](https://github.com/venkatra/atlas-v2/blob/master/images/image13.png)
 
@@ -250,16 +244,16 @@ The details of the data file entity
 ![screenshot](https://github.com/venkatra/atlas-v2/blob/master/images/image1.png)
 ![screenshot](https://github.com/venkatra/atlas-v2/blob/master/images/image11.png)
 
-Note the lineage is empty, as there is currently no lineage defined yet.  The kafka topic entity is below:
+Note the lineage is empty, as there is currently no lineage defined yet. The kafka topic entity is below:
 
 ![screenshot](https://github.com/venkatra/atlas-v2/blob/master/images/image8.png)
 
-Note that each field (ex: id, url etc..) is an entity, this is not the same as found the data-file entity.I let you to explore the hbase table definitions in the Atlas GUI.
+Note that each field (ex: id, url etc..) is an entity, this is not the same as found the data-file entity. I'll let you to explore the hbase table definitions in the Atlas GUI.
 
 ### Process Entities
 In this section, I am defining multiple process entities which provides the interconnection/lineage between the defined datasets. In our solution; these are python-script and storm-topology.
 
-The request json is stored in the file [news-ingestion-process.json](https://github.com/venkatra/atlas-v2/blob/master/). As explained in the previous section, the dataset entities are referred in the request via the “referredEntities” map. We invoke the REST endpoint as below:
+The request json is stored in the file [news-ingestion-process.json](https://github.com/venkatra/atlas-v2/blob/master/news-ingestion-process.json). As explained in the previous section, the dataset entities are referred in the request via the “referredEntities” map. We invoke the REST endpoint as below:
 ```
 curl -negotiate -u venkat -X POST -H 'Content-Type: application/json' -H 'Accept: application/json' "$ATLAS_BASE_URL/entity/bulk" -d "@./news-ingestion-process.json”
 ```
