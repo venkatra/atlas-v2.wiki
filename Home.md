@@ -257,6 +257,8 @@ The request json is stored in the file [news-ingestion-process.json](https://git
 ```
 curl -negotiate -u venkat -X POST -H 'Content-Type: application/json' -H 'Accept: application/json' "$ATLAS_BASE_URL/entity/bulk" -d "@./news-ingestion-process.json”
 ```
+_WARNING :- i have purposefully set an easter egg in the request json. Find it ;-) _
+
 On successful response; you can now see the lineage in the Atlas GUI, by looking at the data file:
 
 ![screenshot](https://github.com/venkatra/atlas-v2/blob/master/images/image5.png)
